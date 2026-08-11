@@ -40,6 +40,10 @@
     .meter { height:5px; margin-top:8px; overflow:hidden; border-radius:99px; background:#2b3439; }
     .meter-fill { width:0; height:100%; border-radius:inherit; background:var(--accent); transition:width .35s ease; }
     .last-updated { color:var(--muted); font-size:11px; margin-top:10px; text-align:right; }
+    .clip-progress { margin:0 0 12px; }
+    .clip-progress-meta { display:flex; justify-content:space-between; gap:12px; color:var(--muted); font-size:12px; margin-bottom:6px; }
+    .clip-progress-track { height:9px; overflow:hidden; border:1px solid #46535a; border-radius:99px; background:#0d1113; }
+    .clip-progress-fill { width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--accent),#f1c17d); transition:width .5s ease; }
     @media (max-width:1300px) { .grid { grid-template-columns:minmax(320px,.75fr) minmax(520px,1.25fr); grid-template-rows:auto 1fr; } .grid > .card:nth-child(1) { grid-column:1; grid-row:1; } .grid > .card:nth-child(2) { grid-column:1; grid-row:2; } .result-card { grid-column:2; grid-row:1 / span 2; } }
     @media (max-width:1050px) { .grid { grid-template-columns:1fr; grid-template-rows:auto; } .grid > .card:nth-child(1), .grid > .card:nth-child(2), .result-card { grid-column:auto; grid-row:auto; } .result-card { min-height:0; } .result-card #result { min-height:320px; } }
     @media (max-width:800px) { main { padding:18px 16px 28px; } .metrics { grid-template-columns:repeat(2,minmax(120px,1fr)); } }
@@ -97,6 +101,10 @@
 
     <section class="card result-card">
       <h2>Result</h2>
+      <div id="clip-progress" class="clip-progress" role="progressbar" aria-label="Clip progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="clip-progress-meta"><span id="clip-progress-stage">Idle</span><span id="clip-progress-percent">0%</span></div>
+        <div class="clip-progress-track"><div id="clip-progress-fill" class="clip-progress-fill"></div></div>
+      </div>
       <div id="message">No clip queued.</div>
       <div id="result"></div>
     </section>
@@ -120,6 +128,13 @@
     if (hours) return `${hours}h ${String(minutes).padStart(2,'0')}m`;
     if (minutes) return `${minutes}m ${String(secs).padStart(2,'0')}s`;
     return `${secs}s`;
+  }
+  function renderProgress(progress = {}) {
+    const percent = Number.isFinite(progress.percent) ? Math.min(100, Math.max(0, progress.percent)) : 0;
+    $('clip-progress-fill').style.width = `${percent}%`;
+    $('clip-progress').setAttribute('aria-valuenow', String(Math.round(percent)));
+    $('clip-progress-stage').textContent = progress.stage || 'Idle';
+    $('clip-progress-percent').textContent = Number.isFinite(progress.percent) ? `${Math.round(percent)}%` : '—';
   }
   function showResult(url) {
     $('result').innerHTML = `<div class="video-frame"><video controls src="${url}"></video></div><p><a href="${url}" download>Download MP4</a></p>`;
@@ -154,6 +169,7 @@
       clipState = clip.state;
       clipSeconds = Number.isFinite(clip.elapsed_seconds) ? clip.elapsed_seconds : null;
       clipSyncedAt = Date.now();
+      renderProgress(clip.progress);
       const settings = clip.settings;
       const renderDetail = settings ? `${settings.resolution} · ${settings.frames} frames · ${settings.steps} steps` : '';
       $('clip-detail').textContent = clip.state === 'queued' ? 'Queued' : clip.state === 'running' ? `Rendering · ${renderDetail}` : clip.state === 'complete' ? `Complete · ${renderDetail}` : clip.state === 'error' ? 'Render failed' : clip.state === 'stopped' ? 'Stopped' : 'Idle';

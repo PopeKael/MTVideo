@@ -18,6 +18,7 @@ PROJECT_DIR = Path(__file__).resolve().parent
 STATIC_DIR = PROJECT_DIR / "static"
 WORK_DIR = PROJECT_DIR / "work"
 OUTPUT_DIR = PROJECT_DIR / "outputs"
+COMFY_LOG_PATH = WORK_DIR / "comfyui.log"
 WSL_DISTRO = "Ubuntu-24.04"
 COMFY_URL = "http://127.0.0.1:8188"
 APP_URL = "http://127.0.0.1:8765"
@@ -84,10 +85,43 @@ def wsl_comfy_started_at() -> float | None:
         return None
 
 
+def clip_progress() -> dict[str, int | str | None]:
+    if clip_state == "idle":
+        return {"percent": 0, "stage": "Idle", "step": None, "steps": None}
+    if clip_state == "complete":
+        return {"percent": 100, "stage": "Complete", "step": None, "steps": None}
+    if clip_state == "error":
+        return {"percent": 0, "stage": "Failed", "step": None, "steps": None}
+    if clip_state == "stopped":
+        return {"percent": 0, "stage": "Stopped", "step": None, "steps": None}
+    if clip_state == "queued":
+        return {"percent": 2, "stage": "Queued", "step": None, "steps": None}
+
+    try:
+        log_text = COMFY_LOG_PATH.read_bytes()[-300_000:].decode("utf-8", "ignore")
+    except OSError:
+        log_text = ""
+    current_job = log_text.rsplit("got prompt", 1)[-1]
+    progress_matches = re.findall(r"(\d{1,3})%\|.*?(\d+)/(\d+)", current_job)
+    if progress_matches:
+        _, step, total = progress_matches[-1]
+        step_number = int(step)
+        total_steps = max(1, int(total))
+        percent = 10 + round(78 * min(1, step_number / total_steps))
+        return {"percent": percent, "stage": f"Sampling · step {step_number}/{total_steps}", "step": step_number, "steps": total_steps}
+    if "Prompt executed" in current_job:
+        return {"percent": 97, "stage": "Finalising", "step": None, "steps": None}
+    if "tiled VAE" in current_job or "HSA exception" in current_job:
+        return {"percent": 92, "stage": "Decoding with tiled VAE", "step": None, "steps": None}
+    if "Requested to load" in current_job or "loaded completely" in current_job:
+        return {"percent": 5, "stage": "Loading model", "step": None, "steps": None}
+    return {"percent": 5, "stage": "Preparing", "step": None, "steps": None}
+
+
 def clip_status() -> dict:
     global clip_state, clip_finished_at
     if not clip_prompt_id or not clip_started_at:
-        return {"state": "idle", "elapsed_seconds": None, "prompt_id": None, "settings": None}
+        return {"state": "idle", "elapsed_seconds": None, "prompt_id": None, "settings": None, "progress": clip_progress()}
     if clip_state in {"queued", "running"}:
         try:
             history = comfy_request(f"/history/{clip_prompt_id}").get(clip_prompt_id)
@@ -108,6 +142,7 @@ def clip_status() -> dict:
         "elapsed_seconds": max(0, end - clip_started_at),
         "prompt_id": clip_prompt_id,
         "settings": clip_settings,
+        "progress": clip_progress(),
     }
 
 
