@@ -76,3 +76,17 @@ Next action requires an explicit environment decision: provide more RAM to the i
 - The verified Q5 migration is now eligible for an intentional commit/push review; do not include generated MP4s or Linux model files.
 
 The Q5 migration is committed as 5db49f8 and pushed to the private repository. Next action is optional longer-duration/720p evaluation; keep static/index.html unchanged and do not include generated MP4s or Linux model files.
+
+## New chat brief: full interface test
+
+Goal: bring up the local browser interface and run the first full practical test of the verified HunyuanVideo 1.5 Q5_K_M backend.
+
+Canonical project: D:\Documents\Codex\2026-08-11\local-music-video-renderer
+Interface: http://127.0.0.1:8765/
+Linux ComfyUI: Ubuntu-24.04, /root/lmv-comfyui, ROCm 7.2, RX 7800 XT 16 GB.
+
+Verified backend: HunyuanVideo 1.5 720p I2V CFG-distilled Q5_K_M GGUF through ComfyUI-GGUF. The same keyframe and default prompts passed at 640x384, 17 frames, 2 and 10 steps. Tiled VAE fallback is expected on this AMD setup.
+
+Next test: use the interface, keep the existing prompt/keyframe, start with a short 640x384 case, then evaluate 720p/longer duration only while recording elapsed time, steps, frames, VRAM/RAM, output size, and any ROCm warnings.
+
+Do not redesign static/index.html. Do not touch the existing Windows ComfyUI installation or the C: rollback copy. Do not publish generated MP4s or Linux model files. The private repository is already pushed through commit 03e424e.
