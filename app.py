@@ -35,7 +35,6 @@ RESOLUTION_PRESETS = {
     "360p": (640, 384),
 }
 FPS = 24
-VIDEO_OUTPUT_NODE = "102"
 
 START_COMMAND = (
     "if ! pgrep -f '^/root/lmv-rocm-venv/bin/python /root/lmv-comfyui/main.py' >/dev/null; "
@@ -224,36 +223,20 @@ def copy_output_from_wsl(filename: str) -> str:
     return f"/outputs/{filename}"
 
 
-def output_filename(history: dict) -> str | None:
-    node_output = (history.get("outputs") or {}).get(VIDEO_OUTPUT_NODE) or {}
-    for key in ("gifs", "videos", "images"):
-        for item in node_output.get(key) or []:
-            filename = item.get("filename") if isinstance(item, dict) else None
-            if filename:
-                return filename
-    return None
-
-
 def build_prompt(prompt: str, negative: str, width: int, height: int, length: int, steps: int, seed: int) -> dict:
     return {
-        "81": {"class_type": "CLIPVisionLoader", "inputs": {"clip_name": "sigclip_vision_patch14_384.safetensors"}},
-        "11": {"class_type": "DualCLIPLoader", "inputs": {"clip_name1": "qwen_2.5_vl_7b_fp8_scaled.safetensors", "clip_name2": "byt5_small_glyphxl_fp16.safetensors", "type": "hunyuan_video_15", "device": "default"}},
-        "10": {"class_type": "VAELoader", "inputs": {"vae_name": "hunyuanvideo15_vae_fp16.safetensors"}},
-        "80": {"class_type": "LoadImage", "inputs": {"image": "keyframe.png"}},
-        "79": {"class_type": "CLIPVisionEncode", "inputs": {"clip_vision": ["81", 0], "image": ["80", 0], "crop": "center"}},
-        "44": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["11", 0], "text": prompt}},
-        "93": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["11", 0], "text": negative}},
-        "78": {"class_type": "HunyuanVideo15ImageToVideo", "inputs": {"positive": ["44", 0], "negative": ["93", 0], "vae": ["10", 0], "width": width, "height": height, "length": length, "batch_size": 1, "start_image": ["80", 0], "clip_vision_output": ["79", 0]}},
-        "12": {"class_type": "UnetLoaderGGUF", "inputs": {"unet_name": "hunyuanvideo1.5_720p_i2v_cfg_distilled-Q5_K_M.gguf"}},
-        "126": {"class_type": "BasicScheduler", "inputs": {"model": ["130", 0], "scheduler": "simple", "steps": steps, "denoise": 1.0}},
-        "127": {"class_type": "RandomNoise", "inputs": {"noise_seed": seed}},
-        "128": {"class_type": "KSamplerSelect", "inputs": {"sampler_name": "euler"}},
-        "130": {"class_type": "ModelSamplingSD3", "inputs": {"model": ["12", 0], "shift": 7}},
-        "129": {"class_type": "CFGGuider", "inputs": {"model": ["130", 0], "positive": ["78", 0], "negative": ["78", 1], "cfg": 1}},
-        "125": {"class_type": "SamplerCustomAdvanced", "inputs": {"noise": ["127", 0], "guider": ["129", 0], "sampler": ["128", 0], "sigmas": ["126", 0], "latent_image": ["78", 2]}},
-        "8": {"class_type": "VAEDecode", "inputs": {"samples": ["125", 0], "vae": ["10", 0]}},
-        "101": {"class_type": "CreateVideo", "inputs": {"images": ["8", 0], "fps": 24}},
-        "102": {"class_type": "SaveVideo", "inputs": {"video": ["101", 0], "filename_prefix": "hunyuan15_q5_ui", "format": "mp4", "codec": "h264"}},
+        "37": {"class_type": "UNETLoader", "inputs": {"unet_name": "wan2.2_ti2v_5B_fp16.safetensors", "weight_dtype": "default"}},
+        "38": {"class_type": "CLIPLoader", "inputs": {"clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors", "type": "wan", "device": "default"}},
+        "39": {"class_type": "VAELoader", "inputs": {"vae_name": "wan2.2_vae.safetensors"}},
+        "56": {"class_type": "LoadImage", "inputs": {"image": "keyframe.png"}},
+        "55": {"class_type": "Wan22ImageToVideoLatent", "inputs": {"vae": ["39", 0], "width": width, "height": height, "length": length, "batch_size": 1, "start_image": ["56", 0]}},
+        "6": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["38", 0], "text": prompt}},
+        "7": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["38", 0], "text": negative}},
+        "48": {"class_type": "ModelSamplingSD3", "inputs": {"model": ["37", 0], "shift": 8}},
+        "3": {"class_type": "KSampler", "inputs": {"model": ["48", 0], "seed": seed, "steps": steps, "cfg": 5, "sampler_name": "uni_pc", "scheduler": "simple", "positive": ["6", 0], "negative": ["7", 0], "latent_image": ["55", 0], "denoise": 1}},
+        "8": {"class_type": "VAEDecode", "inputs": {"samples": ["3", 0], "vae": ["39", 0]}},
+        "57": {"class_type": "CreateVideo", "inputs": {"images": ["8", 0], "fps": 24}},
+        "58": {"class_type": "SaveVideo", "inputs": {"video": ["57", 0], "filename_prefix": "wan5b_ui", "format": "mp4", "codec": "auto"}},
     }
 
 
@@ -285,9 +268,11 @@ class RendererHandler(BaseHTTPRequestHandler):
                 result = comfy_request(f"/history/{prompt_id}")
                 history = result.get(prompt_id)
                 if history and history.get("status", {}).get("completed"):
-                    filename = output_filename(history)
-                    if filename:
-                        result["download_url"] = copy_output_from_wsl(filename)
+                    outputs = history.get("outputs", {}).get("58", {}).get("images", [])
+                    if outputs:
+                        filename = outputs[0].get("filename")
+                        if filename:
+                            result["download_url"] = copy_output_from_wsl(filename)
                 self.send_json(result)
             except Exception as exc:
                 self.send_json({"error": str(exc)}, HTTPStatus.BAD_GATEWAY)
