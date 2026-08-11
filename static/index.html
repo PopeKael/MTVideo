@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local Music-Video Renderer</title>
+  <style>
+    :root { color-scheme: dark; --bg:#111416; --panel:#1b2024; --line:#354048; --ink:#edf2f2; --muted:#9eabad; --accent:#d8a86e; --ok:#7bc98f; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; overflow-x:hidden; background:linear-gradient(140deg,#111416,#182126 60%,#241d18); color:var(--ink); font:16px/1.45 system-ui,Segoe UI,sans-serif; }
+    main { width:min(100%,1800px); min-height:100vh; margin:0 auto; padding:18px 32px 22px; }
+    h1 { margin:0 0 4px; font-size:clamp(28px,3vw,42px); letter-spacing:-.04em; }
+    h2 { margin:0 0 10px; font-size:19px; }
+    p { color:var(--muted); }
+    .lede { max-width:900px; margin:0; font-size:14px; }
+    .grid { display:grid; grid-template-columns:minmax(260px,.62fr) minmax(420px,1fr) minmax(560px,1.35fr); grid-template-rows:1fr; gap:16px; margin-top:16px; align-items:stretch; }
+    .card { background:color-mix(in srgb,var(--panel) 92%,transparent); border:1px solid var(--line); border-radius:14px; padding:16px; box-shadow:0 16px 50px #0003; }
+    .grid > .card:nth-child(1) { grid-column:1; grid-row:1; }
+    .grid > .card:nth-child(2) { grid-column:2; grid-row:1; }
+    .result-card { grid-column:3; grid-row:1; min-height:100%; display:flex; flex-direction:column; }
+    .result-card #result { flex:1; min-height:0; display:flex; flex-direction:column; justify-content:flex-start; }
+    label { display:block; color:var(--muted); font-size:13px; margin:12px 0 5px; }
+    textarea,input,select,button { width:100%; font:inherit; border-radius:9px; }
+    textarea,input,select { background:#101417; color:var(--ink); border:1px solid var(--line); padding:10px; }
+    textarea { min-height:88px; resize:vertical; }
+    input[type=file] { padding:8px; }
+    .row { display:flex; gap:10px; align-items:center; }
+    button { border:1px solid #8b6a45; color:#161616; background:var(--accent); padding:11px 14px; cursor:pointer; font-weight:700; }
+    button.secondary { color:var(--ink); background:#252e33; border-color:var(--line); }
+    button:disabled { cursor:wait; opacity:.55; }
+    .status { display:flex; align-items:center; gap:10px; color:var(--muted); }
+    .dot { width:11px; height:11px; border-radius:50%; background:#777; flex:none; }
+    .dot.online { background:var(--ok); box-shadow:0 0 14px var(--ok); }
+    .dot.starting { background:var(--accent); box-shadow:0 0 14px var(--accent); }
+    .metrics { display:grid; grid-template-columns:repeat(5,minmax(110px,1fr)); gap:10px; margin-top:16px; }
+    .metric { min-width:0; background:#14191c; border:1px solid #2d373d; border-radius:10px; padding:11px; }
+    .metric-label { display:block; color:var(--muted); font-size:12px; margin-bottom:4px; }
+    .metric-value { display:block; font-size:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .metric-detail { display:block; color:var(--muted); font-size:11px; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .meter { height:5px; margin-top:8px; overflow:hidden; border-radius:99px; background:#2b3439; }
+    .meter-fill { width:0; height:100%; border-radius:inherit; background:var(--accent); transition:width .35s ease; }
+    .last-updated { color:var(--muted); font-size:11px; margin-top:10px; text-align:right; }
+    @media (max-width:1300px) { .grid { grid-template-columns:minmax(320px,.75fr) minmax(520px,1.25fr); grid-template-rows:auto 1fr; } .grid > .card:nth-child(1) { grid-column:1; grid-row:1; } .grid > .card:nth-child(2) { grid-column:1; grid-row:2; } .result-card { grid-column:2; grid-row:1 / span 2; } }
+    @media (max-width:1050px) { .grid { grid-template-columns:1fr; grid-template-rows:auto; } .grid > .card:nth-child(1), .grid > .card:nth-child(2), .result-card { grid-column:auto; grid-row:auto; } .result-card { min-height:0; } .result-card #result { min-height:320px; } }
+    @media (max-width:800px) { main { padding:18px 16px 28px; } .metrics { grid-template-columns:repeat(2,minmax(120px,1fr)); } }
+    .notice { border-left:3px solid var(--accent); padding-left:12px; color:var(--muted); }
+    .video-frame { width:100%; max-height:470px; aspect-ratio:16/9; margin-top:12px; display:flex; align-items:center; justify-content:center; overflow:hidden; border:1px solid #2d373d; border-radius:10px; background:#090b0c; }
+    .video-frame video { width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; }
+    a { color:var(--accent); }
+    small { color:var(--muted); }
+    #message { min-height:24px; color:var(--accent); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Local Music-Video Renderer</h1>
+  <p class="lede">A small local control surface for the Ubuntu-24.04 Wan2.2 pilot. Windows ComfyUI is outside this workflow.</p>
+
+  <section class="card">
+    <div class="status"><span id="dot" class="dot"></span><span id="status">Checking the local environment…</span></div>
+    <div class="metrics">
+      <div class="metric"><span class="metric-label">Environment</span><strong id="state" class="metric-value">Checking…</strong><small id="state-detail" class="metric-detail">Waiting for ComfyUI</small></div>
+      <div class="metric"><span class="metric-label">GPU VRAM in use</span><strong id="vram" class="metric-value">—</strong><div class="meter"><div id="vram-fill" class="meter-fill"></div></div><small id="vram-detail" class="metric-detail">16 GB available</small></div>
+      <div class="metric"><span class="metric-label">WSL RAM in use</span><strong id="ram" class="metric-value">—</strong><small id="ram-detail" class="metric-detail">System memory</small></div>
+      <div class="metric"><span class="metric-label">Environment uptime</span><strong id="uptime" class="metric-value">—</strong><small id="started" class="metric-detail">Not running</small></div>
+      <div class="metric"><span class="metric-label">Current clip</span><strong id="clip-time" class="metric-value">—</strong><small id="clip-detail" class="metric-detail">Idle</small></div>
+    </div>
+    <div id="last-updated" class="last-updated">Not updated yet</div>
+    <div class="row" style="margin-top:14px"><button id="start">Start environment</button><button id="stop" class="secondary">Stop / unload</button></div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>1. Keyframe</h2>
+      <p class="notice">Select or upload a keyframe. An image-generation model is deliberately not downloaded yet; this keeps the pilot scoped to one proven video model.</p>
+      <label for="keyframe">Keyframe PNG/JPG</label>
+      <input id="keyframe" type="file" accept="image/png,image/jpeg,image/webp">
+      <small>Leave empty to use the pilot example image.</small>
+    </section>
+
+    <section class="card">
+      <h2>2. Motion clip</h2>
+      <label for="prompt">Prompt (scene + motion)</label>
+      <textarea id="prompt">A street musician plays guitar in a dim retro subway station, commuters pass behind him, the camera slowly moves right, natural motion, cinematic lighting</textarea>
+      <small>Use one combined scene-and-motion description for this Wan2.2 workflow.</small>
+      <label for="negative">Negative prompt</label>
+      <textarea id="negative">static, blurry, low quality, distorted face, subtitles, watermark, duplicate people</textarea>
+      <div class="row">
+        <div style="flex:1"><label for="resolution">Resolution</label><select id="resolution"><option value="720p" selected>720p · 1280×704</option><option value="540p">540p · 960×544</option><option value="480p">480p · 832×480</option><option value="360p">360p · 640×384</option></select></div>
+        <div style="flex:1"><label for="duration">Duration</label><select id="duration"><option value="1">1 second</option><option value="2">2 seconds</option><option value="3" selected>3 seconds</option><option value="4">4 seconds</option><option value="5">5 seconds</option></select></div>
+      </div>
+      <small>24 fps · valid Wan2.2 frame counts: 25, 49, 73, 97, 121</small>
+      <label for="steps">Steps</label>
+      <input id="steps" type="number" value="16" min="1" max="30">
+      <button id="generate" style="margin-top:16px">Generate clip</button>
+    </section>
+
+    <section class="card result-card">
+      <h2>Result</h2>
+      <div id="message">No clip queued.</div>
+      <div id="result"></div>
+    </section>
+  </div>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  let pollTimer;
+  let environmentSeconds = null, environmentSyncedAt = 0;
+  let clipSeconds = null, clipSyncedAt = 0, clipState = 'idle';
+  function setMessage(text) { $('message').textContent = text; }
+  function formatBytes(bytes) {
+    if (!Number.isFinite(bytes) || bytes <= 0) return '—';
+    const units = ['B','KB','MB','GB','TB']; let value = bytes; let index = 0;
+    while (value >= 1024 && index < units.length - 1) { value /= 1024; index++; }
+    return `${value.toFixed(index === 0 ? 0 : 1)} ${units[index]}`;
+  }
+  function formatDuration(seconds) {
+    if (!Number.isFinite(seconds)) return '—';
+    const total = Math.floor(seconds), hours = Math.floor(total / 3600), minutes = Math.floor((total % 3600) / 60), secs = total % 60;
+    if (hours) return `${hours}h ${String(minutes).padStart(2,'0')}m`;
+    if (minutes) return `${minutes}m ${String(secs).padStart(2,'0')}s`;
+    return `${secs}s`;
+  }
+  function showResult(url) {
+    $('result').innerHTML = `<div class="video-frame"><video controls src="${url}"></video></div><p><a href="${url}" download>Download MP4</a></p>`;
+  }
+  function renderTimers() {
+    if (Number.isFinite(environmentSeconds)) {
+      $('uptime').textContent = formatDuration(environmentSeconds + (Date.now() - environmentSyncedAt) / 1000);
+    }
+    if (Number.isFinite(clipSeconds)) {
+      const liveSeconds = ['queued','running'].includes(clipState) ? clipSeconds + (Date.now() - clipSyncedAt) / 1000 : clipSeconds;
+      $('clip-time').textContent = formatDuration(liveSeconds);
+    }
+  }
+  async function refresh() {
+    try {
+      const data = await (await fetch('/api/status')).json();
+      $('dot').classList.toggle('online', !!data.online);
+      $('dot').classList.toggle('starting', data.state === 'starting');
+      $('status').textContent = data.online ? `${data.device || 'GPU online'} · ComfyUI ${data.version || ''}` : data.state === 'starting' ? 'Starting the environment…' : 'Environment stopped · VRAM released';
+      $('state').textContent = data.online ? 'Running' : data.state === 'starting' ? 'Starting' : 'Stopped';
+      $('state-detail').textContent = data.online ? 'Ready for a clip' : data.state === 'starting' ? 'Loading ROCm and ComfyUI' : 'GPU memory available';
+      const vramPercent = data.vram_total ? Math.min(100, Math.max(0, data.vram_used / data.vram_total * 100)) : 0;
+      $('vram').textContent = data.online ? formatBytes(data.vram_used) : '—';
+      $('vram-detail').textContent = data.online ? `${vramPercent.toFixed(0)}% · ${formatBytes(data.vram_free)} free` : '16 GB available';
+      $('vram-fill').style.width = `${vramPercent}%`;
+      $('ram').textContent = data.online ? formatBytes(data.ram_used) : '—';
+      $('ram-detail').textContent = data.online ? `${formatBytes(data.ram_free)} free` : 'System memory';
+      environmentSeconds = data.online || data.state === 'starting' ? data.uptime_seconds : null;
+      environmentSyncedAt = Date.now();
+      $('started').textContent = data.started_at ? `Since ${data.started_at}` : 'Not running';
+      const clip = data.clip || {state:'idle', elapsed_seconds:null, settings:null};
+      clipState = clip.state;
+      clipSeconds = Number.isFinite(clip.elapsed_seconds) ? clip.elapsed_seconds : null;
+      clipSyncedAt = Date.now();
+      const settings = clip.settings;
+      const renderDetail = settings ? `${settings.resolution} · ${settings.frames} frames · ${settings.steps} steps` : '';
+      $('clip-detail').textContent = clip.state === 'queued' ? 'Queued' : clip.state === 'running' ? `Rendering · ${renderDetail}` : clip.state === 'complete' ? `Complete · ${renderDetail}` : clip.state === 'error' ? 'Render failed' : clip.state === 'stopped' ? 'Stopped' : 'Idle';
+      renderTimers();
+      if (clip.state === 'complete' && clip.prompt_id && !$('result').querySelector('video')) {
+        const history = await (await fetch('/api/history/' + clip.prompt_id)).json();
+        if (history.download_url) { showResult(history.download_url); setMessage('Clip complete.'); }
+      }
+      $('last-updated').textContent = `Updated ${new Date().toLocaleTimeString()}`;
+    } catch { $('status').textContent = 'Renderer webpage is running; environment status unavailable'; $('state').textContent = 'Unavailable'; }
+  }
+  $('start').onclick = async () => { $('start').disabled = true; setMessage('Starting Ubuntu-24.04 ComfyUI…'); await fetch('/api/start',{method:'POST'}); await refresh(); $('start').disabled=false; setMessage('Environment ready.'); };
+  $('stop').onclick = async () => { $('stop').disabled = true; setMessage('Stopping ComfyUI and releasing VRAM…'); await fetch('/api/stop',{method:'POST'}); await refresh(); $('stop').disabled=false; setMessage('Environment stopped.'); };
+  $('generate').onclick = async () => {
+    $('generate').disabled = true; $('result').innerHTML=''; setMessage('Uploading keyframe and queueing clip…');
+    const form = new FormData();
+    const file = $('keyframe').files[0]; if (file) form.append('keyframe', file);
+    for (const id of ['prompt','negative','resolution','duration','steps']) form.append(id, $(id).value);
+    try {
+      const queued = await (await fetch('/api/generate',{method:'POST',body:form})).json();
+      if (queued.error) throw new Error(queued.error);
+      const settings = queued.settings || {};
+      setMessage(`Queued ${queued.prompt_id} · ${settings.resolution || 'landscape'} · ${settings.frames || '?'} frames · ${settings.steps || '?'} steps. Sampling locally…`);
+      pollTimer = setInterval(async () => {
+        const history = await (await fetch('/api/history/'+queued.prompt_id)).json();
+        if (history.error) return;
+        const item = history[queued.prompt_id];
+        if (item?.status?.status_str === 'error') { clearInterval(pollTimer); setMessage('The clip failed; check the ComfyUI log.'); $('generate').disabled=false; return; }
+        if (item?.status?.completed && history.download_url) { clearInterval(pollTimer); setMessage('Clip complete.'); showResult(history.download_url); $('generate').disabled=false; }
+      }, 2000);
+    } catch (error) { setMessage(error.message); $('generate').disabled=false; }
+  };
+  refresh(); setInterval(refresh, 5000); setInterval(renderTimers, 1000);
+</script>
+</body>
+</html>

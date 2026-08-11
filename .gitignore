@@ -1,0 +1,22 @@
+# Local Python runtime
+bin/
+include/
+lib/
+lib64/
+pyvenv.cfg
+__pycache__/
+*.py[cod]
+
+# Local renderer state and uploaded keyframes
+work/
+
+# Generated media; keep the result notes, not large render files
+outputs/*.mp4
+outputs/*.webm
+outputs/*.mov
+outputs/*.avi
+
+# Local logs and editor/system files
+*.log
+.DS_Store
+Thumbs.db
