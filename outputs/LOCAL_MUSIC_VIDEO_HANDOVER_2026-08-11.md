@@ -75,4 +75,4 @@ Next action requires an explicit environment decision: provide more RAM to the i
 - Q5 model/custom-node files are Linux-only under /root/lmv-comfyui. The C: rollback copy and Windows ComfyUI were untouched.
 - The verified Q5 migration is now eligible for an intentional commit/push review; do not include generated MP4s or Linux model files.
 
-Next action: review the three intended D: source/note files, commit the verified Q5 backend migration, push the private repository, and verify the remote. Keep static/index.html unchanged.
+The Q5 migration is committed as 5db49f8 and pushed to the private repository. Next action is optional longer-duration/720p evaluation; keep static/index.html unchanged and do not include generated MP4s or Linux model files.

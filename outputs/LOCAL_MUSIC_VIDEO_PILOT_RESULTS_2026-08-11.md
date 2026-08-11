@@ -69,3 +69,9 @@ Direct smoke: same keyframe, same prompts, 640x384, 17 frames, 24 fps, 2 steps, 
 App-path smoke: app.py generated the same Q5 graph and queued prompt 915abdcf-c603-4da6-bbf8-db7a54f82846 with no node errors. History reported success and recorded hunyuan15_q5_ui_00001_.mp4, 81,574 bytes, confirming the renderer submission and output-recording path.
 
 The Q5 path therefore passes the controlled smoke on the RX 7800 XT/ROCm environment, unlike the unquantized FP16 path that was OOM-killed while loading. The browser interface was not changed. Longer matching cases were not started in this controlled follow-up; only the tiny smoke is verified.
+
+## Comparable Q5 pilot rerun
+
+The same keyframe and prompts were rerun through app.py at 640x384, 17 frames, 24 fps, 10 steps, CFG 1, shift 7, Euler, seed 12345. Queued 2026-08-11 19:23:24 +07; sampling completed 10/10 steps in about 34.8 seconds and ComfyUI reported total execution 76.21 seconds.
+
+Output node 102 succeeded as hunyuan15_q5_ui_00002_.mp4, 77,862 bytes. ROCm HSA allocation warnings again triggered tiled VAE fallback, but the MP4 was produced successfully. The tiny smoke and this known 10-step pilot case are verified; longer-duration and 720p cases remain unvalidated.
