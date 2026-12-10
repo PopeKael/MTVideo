@@ -43,6 +43,7 @@ Thumbs.db
 /tmp/
 /references/repositories/
 /docs/provenance/
+/Benchmarks/Scaling/
 /cache/
 /caches/
 **/.cache/
