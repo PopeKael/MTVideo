@@ -1,0 +1,7 @@
+{
+  "1": { "inputs": { "latent": "" }, "class_type": "LoadLatent", "_meta": { "title": "Saved Wan latent from prior process" } },
+  "2": { "inputs": { "vae_name": "wan2.2_vae.safetensors" }, "class_type": "VAELoader", "_meta": { "title": "Wan 2.2 VAE only" } },
+  "3": { "inputs": { "samples": ["1", 0], "vae": ["2", 0], "tile_size": 256, "overlap": 64, "temporal_size": 16, "temporal_overlap": 4 }, "class_type": "VAEDecodeTiled", "_meta": { "title": "Decode in fresh process with explicit tiling" } },
+  "4": { "inputs": { "images": ["3", 0], "fps": 24 }, "class_type": "CreateVideo", "_meta": { "title": "24 FPS video" } },
+  "5": { "inputs": { "video": ["4", 0], "filename_prefix": "phase2a/fresh_decode_384x384_seed20261127", "format": "mp4", "codec": "h264" }, "class_type": "SaveVideo", "_meta": { "title": "Save H.264 MP4" } }
+}

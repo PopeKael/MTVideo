@@ -1,0 +1,98 @@
+{
+  "1": {
+    "inputs": {
+      "unet_name": "wan2.2_ti2v_5B_fp16.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": { "title": "Wan 2.2 TI2V-5B diffusion model" }
+  },
+  "2": {
+    "inputs": {
+      "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "type": "wan",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": { "title": "Existing UMT5 FP8 encoder" }
+  },
+  "3": {
+    "inputs": { "vae_name": "wan2.2_vae.safetensors" },
+    "class_type": "VAELoader",
+    "_meta": { "title": "Wan 2.2 VAE" }
+  },
+  "4": {
+    "inputs": { "image": "phase2_wan22_teapot.png" },
+    "class_type": "LoadImage",
+    "_meta": { "title": "Fixed reference image" }
+  },
+  "5": {
+    "inputs": {
+      "text": "A small red ceramic teapot releases a soft ribbon of steam. Preserve the teapot's shape, red colour, position, and the wooden table. The camera makes a very slow push in while warm morning window light glints softly. Gentle steam movement only; one continuous shot, no scene change.",
+      "clip": ["2", 0]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": { "title": "Motion prompt" }
+  },
+  "6": {
+    "inputs": {
+      "text": "morphing, melting, duplicate teapot, changing object, camera shake, scene cut, flicker, text, watermark, blurry, low quality",
+      "clip": ["2", 0]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": { "title": "Negative prompt" }
+  },
+  "7": {
+    "inputs": {
+      "vae": ["3", 0],
+      "width": 384,
+      "height": 384,
+      "length": 17,
+      "batch_size": 1,
+      "start_image": ["4", 0]
+    },
+    "class_type": "Wan22ImageToVideoLatent",
+    "_meta": { "title": "384x384 17-frame I2V latent" }
+  },
+  "8": {
+    "inputs": { "model": ["1", 0], "shift": 8 },
+    "class_type": "ModelSamplingSD3",
+    "_meta": { "title": "Wan model sampling shift" }
+  },
+  "9": {
+    "inputs": {
+      "seed": 20261127,
+      "steps": 8,
+      "cfg": 5,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": ["8", 0],
+      "positive": ["5", 0],
+      "negative": ["6", 0],
+      "latent_image": ["7", 0]
+    },
+    "class_type": "KSampler",
+    "_meta": { "title": "Fixed-seed GPU sampling" }
+  },
+  "10": {
+    "inputs": { "samples": ["9", 0], "vae": ["3", 0] },
+    "class_type": "VAEDecode",
+    "_meta": { "title": "Explicit Wan VAE decode" }
+  },
+  "11": {
+    "inputs": { "images": ["10", 0], "fps": 24 },
+    "class_type": "CreateVideo",
+    "_meta": { "title": "24 FPS video" }
+  },
+  "12": {
+    "inputs": {
+      "video": ["11", 0],
+      "filename_prefix": "phase2/wan22_ti2v5b_384x384_seed20261127",
+      "format": "mp4",
+      "codec": "h264"
+    },
+    "class_type": "SaveVideo",
+    "_meta": { "title": "Save H.264 MP4" }
+  }
+}

@@ -20,3 +20,67 @@ outputs/*.avi
 *.log
 .DS_Store
 Thumbs.db
+
+# MT Video native-Windows production workspace additions.
+# Source media and generated working files stay local to the F: workspace.
+/Input Reference/
+/assets/
+/models/
+/runtime/
+/.venv/
+/venv/
+/output/
+/outputs/
+/static/default-keyframe.png
+/generated/
+/intermediate/
+/renders/
+/logs/
+/work/
+/cache/
+/caches/
+/temp/
+/tmp/
+/references/repositories/
+/docs/provenance/
+/cache/
+/caches/
+**/.cache/
+**/cache/
+**/caches/
+/_recovery/
+/_staging/
+
+# Common model-weight formats, regardless of local storage folder.
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.gguf
+*.onnx
+*.engine
+
+# Local credentials and certificates.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets.json
+**/credentials/
+**/secrets/
+*.p12
+*.pfx
+
+# Production audio/video is kept in local job folders, not the Git tree.
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.avi
+*.wav
+*.mp3
+*.flac
+*.aac
+*.m4a
