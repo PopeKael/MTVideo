@@ -1,7 +1,7 @@
 # MT Video — Phase 01C Consolidation and GitHub Synchronisation
 
 **Date:** 2026-12-10 (Asia/Bangkok)  
-**Status:** Consolidation committed; final push and remote parity verification pending.
+**Status:** Consolidation and GitHub synchronization verified.
 
 ## Canonical arrangement
 
@@ -53,8 +53,9 @@ Phase 01B's recorded verification remains the evidence for the source and histor
 
 - Before commit, `git fetch origin` succeeded. The fetched `origin/main` remained `1471370c982e4d4387717a117ec4487155f0e19a`, an ancestor of local `main`; no unexpected remote commit or conflict was found.
 - Consolidation commit: `5cbd84f` (`Consolidate MT Video with renderer repository`).
-- The Phase 01C report is committed separately so the synchronization record travels with the project.
-- Final fetch, push and exact `main`/`origin/main` parity are to be recorded after publishing the approved commits.
+- The report was committed separately as `d25003ce93eb82678206930bbd98e8d46e06736c` (`Document Phase 01C repository synchronization`).
+- `git fetch origin` completed after the push; `main` and `origin/main` both resolved to `d25003ce93eb82678206930bbd98e8d46e06736c`. The working tree was clean.
+- Both commits were pushed as a fast-forward to the existing `origin/main`; no history rewrite was used. The repository remote URL still resolves to the approved canonical GitHub repository.
 
 ## Remaining boundaries and limitations
 
