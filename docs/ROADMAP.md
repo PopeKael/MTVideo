@@ -1,5 +1,18 @@
 # Roadmap
 
+## Current direction
+
+Build a full-song production workflow around independently runnable scripts and a common project manifest. Ariadne orchestration is optional. Preserve the validated local baseline while developing and testing each stage.
+
+1. **Next — manifest and one-shot contract.** Define versioned project, song, asset, shot, approval and attempt records. Validate a manifest and exercise a dry-run without a GPU.
+2. **Shot adapter.** Wrap the existing ComfyUI workflow with explicit inputs, output validation, provenance and a resumable attempt record. Test a short shot and resource release when render testing is authorized.
+3. **Creative planning.** Add audio and lyric alignment, reference management, storyboard review and shot planning. Require human approval before promoting previews.
+4. **Performance and assembly.** Evaluate identity continuity and singing/lip-sync separately. Assemble approved shots against the original soundtrack and verify timing and delivery.
+5. **Optional orchestration.** Integrate Ariadne queues, Host resource admission, monitoring, cancellation and recovery through the same script interfaces. Verify handover and release under real workloads.
+6. **Engine substitution.** Validate a second adapter against the common contract before claiming engine independence. Test target geometry, quality, repeatability, resources and rollback.
+
+## Historical phase record
+
 ## Phase 1 — Rendering environment
 
 1. **Complete:** inventory and isolated project runtime captured; system Python, graphics driver, original checkpoint, Ariadne, and the renderer checkout left unchanged.

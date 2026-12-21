@@ -1,5 +1,7 @@
 # Environment inventory
 
+This is the dated inventory for the validated native Windows baseline. Later results and limits are summarized in the [continuation checkpoint](CONTINUATION.md). Historical paths and failed attempts describe their inspection context.
+
 Inventory date: 2026-11-27 (Asia/Bangkok). Source: Windows `dxdiag` report saved locally at `logs/dxdiag.xml`; project-volume capacity from the Windows filesystem API.
 
 ## Machine

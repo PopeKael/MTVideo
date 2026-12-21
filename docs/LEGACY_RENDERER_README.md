@@ -1,5 +1,7 @@
 # Local Music-Video Renderer
 
+Historical pilot documentation. The native Windows baseline and current entry points are in the [project README](../README.md). The WSL instructions below describe the earlier renderer and require fresh validation before use.
+
 This pilot runs ComfyUI and HunyuanVideo 1.5 I2V Q5_K_M inside Ubuntu-24.04/WSL2 with ROCm on the RX 7800 XT. The existing Windows ComfyUI installation is not used or modified.
 
 ## Run the first interface

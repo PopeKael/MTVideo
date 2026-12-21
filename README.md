@@ -1,6 +1,8 @@
 # MT Video
 
-MT Video is the canonical development project for the Slop Core music-video production pipeline. The repository is [PopeKael/MTVideo](https://github.com/PopeKael/MTVideo). The first milestone is a reproducible ComfyUI environment that can run a GPU image workflow and decode its VAE on the RX 7800 XT.
+MT Video is the canonical development project for the Slop Core music-video production pipeline. The repository is [PopeKael/MTVideo](https://github.com/PopeKael/MTVideo). It is an ongoing engineering project with a validated local rendering foundation. Full-song production is under development.
+
+Production components are designed to run independently through scripts and a common project manifest. Ariadne is an optional orchestration layer for scheduling, resource management and recovery. The manifest and production stages remain to be implemented.
 
 ## Phase 1 status
 
@@ -8,7 +10,7 @@ The Phase 1A Windows baseline passes in an ordinary Windows process: repeated RX
 
 ## Phase 2 status
 
-Wan 2.2 TI2V-5B now has an accepted short native Windows baseline: two fresh-process standard runs produced pixel-identical 384x384, 17-frame H.264 outputs, and an explicit tiled VAE run also completed. The tiled decode was faster and used less host/shared GPU memory in the measured comparison. Higher resolutions are not yet validated. See [model selection](docs/PHASE2_MODEL_SELECTION.md), [Phase 2A memory report](docs/PHASE2A_MEMORY_OPTIMIZATION.md), and [test evidence](docs/TEST_RESULTS.md).
+Wan 2.2 TI2V-5B has an accepted short native Windows baseline: two fresh-process standard runs produced pixel-identical 384x384, 17-frame H.264 outputs, and an explicit tiled VAE run also completed. The tiled decode was faster and used less host/shared GPU memory in the measured comparison. Higher generative resolutions are not yet validated. A separate CPU scaling benchmark compared 720p to 1080p delivery. See [memory report](docs/PHASE2A_MEMORY_OPTIMIZATION.md), [scaling benchmark](docs/PHASE02A_SCALING_BENCHMARK.md), and [test evidence](docs/TEST_RESULTS.md).
 
 ## Starting ComfyUI
 
@@ -19,6 +21,8 @@ Model weights and private source media stay outside Git. Existing weights can be
 ## Project documents
 
 - [Architecture and reference projects](docs/ARCHITECTURE.md)
+- [Continuation checkpoint](docs/CONTINUATION.md)
+- [Engineering history](docs/ENGINEERING_HISTORY.md)
 - [Pinned reference source snapshots](references/README.md)
 - [Verified environment](docs/ENVIRONMENT.md)
 - [Acceptance results and blockers](docs/TEST_RESULTS.md)

@@ -1,5 +1,7 @@
 # Phase 2 native Windows video model selection
 
+Historical selection and initial attempt record. The initial failure was superseded for the short baseline by [Phase 2A acceptance](PHASE2A_MEMORY_OPTIMIZATION.md). See [continuation](CONTINUATION.md) for current limits.
+
 Inventory date: 2026-11-27. This is a model and workflow selection record for the first native Windows AMD I2V test. It does not add a frontend or orchestration framework.
 
 ## Existing storage inventory
