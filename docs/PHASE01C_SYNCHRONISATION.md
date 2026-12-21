@@ -3,6 +3,8 @@
 **Date:** 2026-12-10 (Asia/Bangkok)  
 **Status:** Consolidation and GitHub synchronization verified.
 
+**Repository name update (2026-12-21):** The canonical repository is now [PopeKael/MTVideo](https://github.com/PopeKael/MTVideo). The remote name below records the Phase 01C state.
+
 ## Canonical arrangement
 
 - Project and Git root: `F:\MTVideo`.

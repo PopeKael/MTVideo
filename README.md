@@ -1,6 +1,6 @@
 # MT Video
 
-MT Video is a local, AI-assisted music-video production project. The first milestone is a reproducible ComfyUI environment that can run a GPU image workflow and decode its VAE on the RX 7800 XT.
+MT Video is the canonical development project for the Slop Core music-video production pipeline. The repository is [PopeKael/MTVideo](https://github.com/PopeKael/MTVideo). The first milestone is a reproducible ComfyUI environment that can run a GPU image workflow and decode its VAE on the RX 7800 XT.
 
 ## Phase 1 status
 
