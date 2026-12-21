@@ -1,8 +1,14 @@
 # MT Video
 
-MT Video is the canonical development project for the Slop Core music-video production pipeline. The repository is [PopeKael/MTVideo](https://github.com/PopeKael/MTVideo). It is an ongoing engineering project with a validated local rendering foundation. Full-song production is under development.
+MT Video is the public, actively developed engineering project for the Slop Core music-video production pipeline. It explores how a complete song, lyrics, references and creative direction can become a coherent, editable music video on local hardware.
 
-Production components are designed to run independently through scripts and a common project manifest. Ariadne is an optional orchestration layer for scheduling, resource management and recovery. The manifest and production stages remain to be implemented.
+The project has a validated local ComfyUI rendering foundation. Full-song production, creative review and resumable shot assembly remain in development.
+
+## Standalone production and Ariadne
+
+MT Video owns production logic, creative state and the planned common project manifest. Components are designed to run independently through scripts, with interchangeable inference adapters.
+
+[Ariadne](https://github.com/PopeKael/Ariadne) is an optional orchestration layer for queues, scheduling, model and resource management, monitoring, handovers and recovery. The manifest and end-to-end orchestration integration are still planned.
 
 ## Phase 1 status
 
@@ -29,3 +35,11 @@ Model weights and private source media stay outside Git. Existing weights can be
 - [Prior working environments](docs/PRIOR_WORKING_ENVIRONMENTS.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Project constraints](AGENTS.md)
+
+## Help and community
+
+Please [open an Issue](https://github.com/PopeKael/MTVideo/issues) for a reproducible bug or practical improvement idea. Include the component, environment and observed behaviour. Keep private source media, credentials and network details out of reports.
+
+Part of [Garage Alchemy](https://garage.dia.net.au/): useful tools, practical experiments, and the lessons learned while building them.
+
+**Support is optional:** [Buy Me a Coffee](https://buymeacoffee.com/warrengerdes) · [Join the Tribe on Patreon](https://www.patreon.com/c/chanyawazza). Support is never required to follow the project or contribute.

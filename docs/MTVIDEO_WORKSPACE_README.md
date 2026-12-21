@@ -1,5 +1,7 @@
 # MT Video
 
+Historical workspace README. See the [current project README](../README.md) for the active presentation.
+
 MT Video is a local, AI-assisted music-video production project. The first milestone is a reproducible ComfyUI environment that can run a GPU image workflow and decode its VAE on the RX 7800 XT.
 
 ## Phase 1 status
@@ -19,9 +21,9 @@ Model weights and private source media stay outside Git. Existing weights can be
 ## Project documents
 
 - [Architecture and reference projects](docs/ARCHITECTURE.md)
-- [Pinned reference source snapshots](references/README.md)
+- [Pinned reference source snapshots](../references/README.md)
 - [Verified environment](docs/ENVIRONMENT.md)
 - [Acceptance results and blockers](docs/TEST_RESULTS.md)
 - [Prior working environments](docs/PRIOR_WORKING_ENVIRONMENTS.md)
 - [Roadmap](docs/ROADMAP.md)
-- [Project constraints](AGENTS.md)
+- [Project constraints](../AGENTS.md)
